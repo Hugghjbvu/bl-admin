@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Ledger ERP — License Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes progressSlide {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(0%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes rowPulse {
+      0% { background-color: #eff6ff; }
+      100% { background-color: transparent; }
+    }
+    .animate-fade { animation: fadeIn 0.16s ease-out; }
+    .animate-spin-fast { animation: spin 0.7s linear infinite; }
+    .progress-bar-indeterminate { animation: progressSlide 1.1s ease-in-out infinite; }
+    .row-updated { animation: rowPulse 1.1s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] sm:w-auto pointer-events-none"></div>
+
+  <!-- LOGIN VIEW (Matches Build Ledger ERP Split-Screen Style) -->
+  <div id="login-view" class="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-white">
+    <div class="hidden lg:flex lg:col-span-7 relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-12 flex-col justify-between">
+      <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#60a5fa 1px, transparent 1px); background-size: 28px 28px;"></div>
+      <div class="relative z-10 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-blue-200 text-xs font-medium self-start">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Firebase Licensing Console</span>
+      </div>
+      <div class="relative z-10 space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-white tracking-tight">Build Ledger ERP</h1>
+        <p class="text-sm text-slate-300 max-w-md">Central license issuance, PC hardware lock management, remote status control, and security monitoring.</p>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 flex items-center justify-center p-6 sm:p-10 bg-slate-50 lg:bg-white">
+      <div class="w-full max-w-sm bg-white lg:bg-transparent rounded-2xl lg:rounded-none shadow-xl lg:shadow-none border border-slate-200 lg:border-0 p-6 sm:p-8 lg:p-0 animate-fade">
+        <div class="flex items-center gap-3 mb-7 lg:hidden">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-base font-bold text-slate-900">Build Ledger ERP</div>
+            <div class="text-xs text-slate-500">License Control Panel</div>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Admin Sign In</h2>
+          <p class="text-xs text-slate-500 mt-1">Sign in with your authorized Firebase admin account.</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Admin Email</label>
+            <input id="login-email" type="email" required autocomplete="username" value="shehzadrajri@gmail.com"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition" />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Admin Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required autocomplete="current-password"
+                class="w-full px-3.5 py-2.5 pr-10 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition" />
+              <button type="button" id="toggle-login-pw" aria-label="Toggle password visibility"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-60">
+            <span id="login-btn-icon"><i data-lucide="log-in" class="w-4 h-4"></i></span>
+            <span id="login-btn-text">Sign In</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ERP ADMIN SHELL -->
+  <div id="app-view" class="hidden min-h-screen flex bg-slate-50">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/50 lg:hidden"></div>
+
+    <!-- Left ERP Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-60 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="h-16 px-5 border-b border-slate-100 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate">Build Ledger</div>
+            <div class="text-[11px] font-medium text-slate-400">License Admin</div>
+          </div>
+        </div>
+        <button type="button" id="btn-close-sidebar" class="lg:hidden p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-5 overflow-y-auto">
+        <div>
+          <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Licensing</div>
+          <div class="space-y-1">
+            <button type="button" data-nav="all"
+              class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-blue-50 text-blue-700">
+              <span class="flex items-center gap-2.5"><i data-lucide="key-round" class="w-4 h-4"></i><span>All Licenses</span></span>
+              <span id="nav-count-all" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-700 tabular-nums">0</span>
+            </button>
+            <button type="button" data-nav="active"
+              class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              <span class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i><span>Active</span></span>
+              <span id="nav-count-active" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 tabular-nums">0</span>
+            </button>
+            <button type="button" data-nav="suspended"
+              class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              <span class="flex items-center gap-2.5"><i data-lucide="pause-circle" class="w-4 h-4 text-amber-500"></i><span>Suspended</span></span>
+              <span id="nav-count-suspended" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 tabular-nums">0</span>
+            </button>
+            <button type="button" data-nav="expired"
+              class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              <span class="flex items-center gap-2.5"><i data-lucide="clock-alert" class="w-4 h-4 text-red-500"></i><span>Expired</span></span>
+              <span id="nav-count-expired" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 tabular-nums">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Security</div>
+          <button type="button" data-nav="logs"
+            class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="flex items-center gap-2.5"><i data-lucide="shield-alert" class="w-4 h-4 text-red-500"></i><span>Security Logs</span></span>
+            <span id="logs-count-badge" class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-red-700 tabular-nums">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="p-3 border-t border-slate-100 space-y-2">
+        <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>Firebase Connected</span>
+          </div>
+          <div id="admin-email-badge" class="text-[11px] text-slate-500 truncate mt-0.5"></div>
+        </div>
+        <button type="button" id="btn-logout"
+          class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600 border border-slate-200 hover:border-red-200 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+        <div class="h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" id="btn-open-sidebar" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">
+              <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">All Licenses</h1>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div id="header-search-wrap" class="relative hidden sm:block w-56 md:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="search-input" type="text" placeholder="Search company, key, PC..."
+                class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 transition" />
+            </div>
+
+            <button type="button" id="btn-refresh" title="Sync from Firebase"
+              class="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition disabled:opacity-60">
+              <span id="refresh-icon-wrap" class="inline-flex"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
+              <span class="hidden sm:inline" id="refresh-text">Sync</span>
+            </button>
+
+            <button type="button" id="btn-new-license"
+              class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>New License</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Slim Top Loading Bar -->
+        <div id="global-progress" class="hidden h-0.5 w-full bg-blue-100 overflow-hidden">
+          <div class="h-full w-1/2 bg-blue-600 progress-bar-indeterminate"></div>
+        </div>
+      </header>
+
+      <!-- Workspace Body -->
+      <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
+
+        <!-- Mobile Search -->
+        <div id="mobile-search-wrap" class="sm:hidden relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="mobile-search-input" type="text" placeholder="Search company, key, PC..."
+            class="w-full pl-9 pr-3 py-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <!-- KPI Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Total Licenses</span>
+              <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="key-round" class="w-4 h-4"></i></div>
+            </div>
+            <div id="kpi-total" class="mt-2.5 text-2xl font-bold text-slate-900 tabular-nums">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Active</span>
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+            </div>
+            <div id="kpi-active" class="mt-2.5 text-2xl font-bold text-emerald-700 tabular-nums">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Suspended / Expired</span>
+              <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="ban" class="w-4 h-4"></i></div>
+            </div>
+            <div id="kpi-blocked" class="mt-2.5 text-2xl font-bold text-amber-700 tabular-nums">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Locked PCs</span>
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="monitor" class="w-4 h-4"></i></div>
+            </div>
+            <div id="kpi-locked" class="mt-2.5 text-2xl font-bold text-blue-700 tabular-nums">0</div>
+          </div>
+        </section>
+
+        <!-- LICENSES PANEL -->
+        <section id="panel-licenses" class="space-y-3">
+          <div id="licenses-loading" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="inline-flex items-center gap-2.5 text-sm font-medium text-slate-500">
+              <span class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin-fast"></span>
+              <span>Loading licenses from Firebase...</span>
+            </div>
+          </div>
+          <div id="licenses-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <p class="text-sm font-medium text-slate-500">No licenses match this view.</p>
+            <button type="button" id="btn-empty-create"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Generate License</span>
+            </button>
+          </div>
+          <div id="licenses-list" class="space-y-3"></div>
+        </section>
+
+        <!-- SECURITY LOGS PANEL -->
+        <section id="panel-logs" class="hidden space-y-3">
+          <div id="logs-loading" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="inline-flex items-center gap-2.5 text-sm font-medium text-slate-500">
+              <span class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin-fast"></span>
+              <span>Loading security logs...</span>
+            </div>
+          </div>
+          <div id="logs-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+            No security alerts recorded yet.
+          </div>
+          <div id="logs-list" class="space-y-2.5"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE NEW LICENSE -->
+  <div id="modal-create" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Generate New License</h2>
+        <button type="button" data-close-modal="modal-create" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="create-license-form" class="p-5 space-y-4">
+        <div>
+          <label for="new-company" class="block text-xs font-semibold text-slate-700 mb-1.5">Company Name</label>
+          <input id="new-company" type="text" required
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Plan</label>
+          <div class="grid grid-cols-3 gap-2" id="plan-buttons">
+            <button type="button" data-plan="Monthly"
+              class="plan-btn py-2 px-3 rounded-xl border text-xs font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+              Monthly
+            </button>
+            <button type="button" data-plan="Annual"
+              class="plan-btn py-2 px-3 rounded-xl border text-xs font-semibold transition border-blue-600 bg-blue-50 text-blue-700">
+              Annual
+            </button>
+            <button type="button" data-plan="Lifetime"
+              class="plan-btn py-2 px-3 rounded-xl border text-xs font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+              Lifetime
+            </button>
+          </div>
+        </div>
+
+        <div id="new-expiry-wrap">
+          <label for="new-expiry" class="block text-xs font-semibold text-slate-700 mb-1.5">Expiry Date</label>
+          <input id="new-expiry" type="date"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="new-key" class="block text-xs font-semibold text-slate-700">License Key</label>
+            <button type="button" id="btn-regen-key" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700">
+              Regenerate
+            </button>
+          </div>
+          <input id="new-key" type="text" required
+            class="w-full px-3.5 py-2.5 text-sm font-mono uppercase border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-create"
+            class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+            Cancel
+          </button>
+          <button type="submit" id="btn-save-license"
+            class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition disabled:opacity-60">
+            <span id="save-license-label">Create &amp; Copy Key</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXTEND / EDIT PLAN -->
+  <div id="modal-extend" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Extend / Update Plan</h2>
+          <p id="extend-subtitle" class="text-xs text-slate-500 font-mono mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="modal-extend" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="ext-plus-month"
+            class="ext-action-btn py-2.5 px-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-xs font-semibold text-slate-800 transition disabled:opacity-60">
+            +1 Month
+          </button>
+          <button type="button" id="ext-plus-year"
+            class="ext-action-btn py-2.5 px-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-xs font-semibold text-slate-800 transition disabled:opacity-60">
+            +1 Year
+          </button>
+          <button type="button" id="ext-lifetime"
+            class="ext-action-btn py-2.5 px-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 text-xs font-semibold text-emerald-700 transition disabled:opacity-60">
+            Lifetime
+          </button>
+        </div>
+
+        <form id="extend-form" class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ext-plan" class="block text-xs font-semibold text-slate-700 mb-1">Plan</label>
+              <select id="ext-plan"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <option value="Monthly">Monthly</option>
+                <option value="Annual">Annual</option>
+                <option value="Lifetime">Lifetime</option>
+              </select>
+            </div>
+            <div>
+              <label for="ext-date" class="block text-xs font-semibold text-slate-700 mb-1">Expiry Date</label>
+              <input id="ext-date" type="date"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button type="button" data-close-modal="modal-extend"
+              class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">
+              Cancel
+            </button>
+            <button type="submit" id="btn-ext-save"
+              class="ext-action-btn inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm disabled:opacity-60">
+              <span>Save Changes</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESET PASSWORD CODE -->
+  <div id="modal-reset-code" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-fade p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+        <i data-lucide="key-square" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h2 class="text-base font-bold text-slate-900">1-Time Support Reset Code</h2>
+        <p id="reset-code-company" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <div id="reset-code-value" class="py-3 px-4 rounded-xl bg-slate-100 font-mono text-2xl font-bold tracking-widest text-slate-900 select-all"></div>
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" id="btn-copy-reset-code"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Copy Code</span>
+        </button>
+        <button type="button" data-close-modal="modal-reset-code"
+          class="py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM ACTION -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-fade p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-sm font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" data-close-modal="modal-confirm" id="btn-confirm-cancel"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+          Cancel
+        </button>
+        <button type="button" id="btn-confirm-ok"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-60">
+          <span id="confirm-ok-text">Confirm</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const FIREBASE_PROJECT_ID = 'build-ledger-licensing';
+      const FIREBASE_API_KEY = 'AIzaSyBV8c35hC9etrqIR-KXU5iczsBCWnPzpyE';
+      const AUTH_BASE = 'https://identitytoolkit.googleapis.com/v1';
+      const TOKEN_URL = 'https://securetoken.googleapis.com/v1/token?key=' + FIREBASE_API_KEY;
+      const FS_BASE = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/databases/(default)/documents';
+      const SESSION_KEY = 'bl_admin_session_v1';
+
+      const SPINNER_HTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin-fast"></span>';
+
+      const state = {
+        session: null,
+        licenses: [],
+        logs: [],
+        activeNav: 'all', // all | active | suspended | expired | logs
+        search: '',
+        selectedPlan: 'Annual',
+        editingKey: null,
+        confirmCallback: null,
+        busyActions: {}, // key -> action label e.g. 'Suspending...'
+        recentlyUpdatedKey: null,
+        pendingRequests: 0,
+      };
+
+      function safeGetStorage(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      function safeSetStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+      function safeRemoveStorage(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+      function beginGlobalLoading() {
+        state.pendingRequests++;
+        document.getElementById('global-progress').classList.remove('hidden');
+      }
+
+      function endGlobalLoading() {
+        state.pendingRequests = Math.max(0, state.pendingRequests - 1);
+        if (state.pendingRequests === 0) {
+          document.getElementById('global-progress').classList.add('hidden');
+        }
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-red-950 text-white border-red-800'
+          : type === 'info'
+            ? 'bg-slate-900 text-white border-slate-700'
+            : 'bg-emerald-950 text-white border-emerald-800';
+        const dot = type === 'error' ? 'bg-red-400' : type === 'info' ? 'bg-blue-400' : 'bg-emerald-400';
+        el.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl animate-fade ' + colors;
+        el.innerHTML = '<span class="w-2 h-2 rounded-full shrink-0 ' + dot + '"></span><span>' + escapeHtml(message) + '</span>';
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 3200);
+      }
+
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast((label || 'Copied') + ': ' + text, 'success');
+          }).catch(function () { fallbackCopy(text, label); });
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast((label || 'Copied') + ': ' + text, 'success');
+        } catch (e) {
+          showToast('Copy failed — select and copy manually.', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDateISO(date) {
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+      }
+      function addDays(base, days) { const d = new Date(base.getTime()); d.setDate(d.getDate() + days); return d; }
+      function addYears(base, yrs) { const d = new Date(base.getTime()); d.setFullYear(d.getFullYear() + yrs); return d; }
+
+      function generateLicenseKey() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        function seg(len) { let s = ''; for (let i = 0; i < len; i++) s += chars.charAt(Math.floor(Math.random() * chars.length)); return s; }
+        return 'BL-' + new Date().getFullYear() + '-' + seg(4) + '-' + seg(4);
+      }
+
+      function generate6DigitCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        } catch (e) { return iso; }
+      }
+
+      function formatDisplayDateTime(iso) {
+        if (!iso) return 'Never';
+        try {
+          const d = new Date(iso);
+          return isNaN(d.getTime()) ? iso : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        } catch (e) { return iso; }
+      }
+
+      function getFieldStr(fields, key) {
+        if (!fields || !fields[key]) return '';
+        return fields[key].stringValue || fields[key].timestampValue || fields[key].integerValue || '';
+      }
+
+      function computeEffectiveStatus(lic) {
+        if ((lic.status || '').toLowerCase() !== 'active') return 'suspended';
+        if (lic.expiresAt && lic.expiresAt.toUpperCase() !== 'LIFETIME') {
+          if (lic.expiresAt < formatDateISO(new Date())) return 'expired';
+        }
+        return 'active';
+      }
+
+      // Firebase Auth & Firestore REST
+      async function signIn(email, password) {
+        const res = await fetch(AUTH_BASE + '/accounts:signInWithPassword?key=' + FIREBASE_API_KEY, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim(), password: password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const code = data && data.error && data.error.message ? data.error.message : 'Sign in failed';
+          throw new Error(code.replace(/_/g, ' '));
+        }
+        const session = {
+          email: data.email,
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAtMs: Date.now() + (Number(data.expiresIn || 3600) - 120) * 1000
+        };
+        state.session = session;
+        safeSetStorage(SESSION_KEY, JSON.stringify(session));
+        return session;
+      }
+
+      async function getValidIdToken() {
+        if (!state.session) throw new Error('Not signed in');
+        if (Date.now() < state.session.expiresAtMs) return state.session.idToken;
+        const res = await fetch(TOKEN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(state.session.refreshToken)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          logout();
+          throw new Error('Session expired. Please sign in again.');
+        }
+        state.session.idToken = data.id_token;
+        state.session.refreshToken = data.refresh_token || state.session.refreshToken;
+        state.session.expiresAtMs = Date.now() + (Number(data.expires_in || 3600) - 120) * 1000;
+        safeSetStorage(SESSION_KEY, JSON.stringify(state.session));
+        return state.session.idToken;
+      }
+
+      async function fsRequest(path, options) {
+        beginGlobalLoading();
+        try {
+          const token = await getValidIdToken();
+          const opts = Object.assign({}, options || {});
+          opts.headers = Object.assign({
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          }, opts.headers || {});
+          const sep = path.indexOf('?') >= 0 ? '&' : '?';
+          const res = await fetch(FS_BASE + path + sep + 'key=' + FIREBASE_API_KEY, opts);
+          if (res.status === 204) return null;
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = data && data.error && data.error.message ? data.error.message : 'Firebase request failed';
+            throw new Error(msg);
+          }
+          return data;
+        } finally {
+          endGlobalLoading();
+        }
+      }
+
+      async function loadLicenses(silent) {
+        if (!silent) {
+          document.getElementById('licenses-loading').classList.remove('hidden');
+          document.getElementById('licenses-empty').classList.add('hidden');
+        }
+        try {
+          const data = await fsRequest('/licenses?pageSize=200', { method: 'GET' });
+          const docs = (data && data.documents) || [];
+          state.licenses = docs.map(function (doc) {
+            const parts = (doc.name || '').split('/');
+            const key = parts[parts.length - 1] || '';
+            const f = doc.fields || {};
+            return {
+              key: key,
+              companyName: getFieldStr(f, 'companyName'),
+              status: getFieldStr(f, 'status') || 'active',
+              plan: getFieldStr(f, 'plan') || 'Annual',
+              expiresAt: getFieldStr(f, 'expiresAt'),
+              machineId: getFieldStr(f, 'machineId'),
+              pcName: getFieldStr(f, 'pcName'),
+              appVersion: getFieldStr(f, 'appVersion'),
+              activatedAt: getFieldStr(f, 'activatedAt'),
+              lastSeenAt: getFieldStr(f, 'lastSeenAt'),
+              resetCode: getFieldStr(f, 'resetCode'),
+              updateTime: doc.updateTime || ''
+            };
+          }).sort(function (a, b) {
+            return (b.updateTime || '').localeCompare(a.updateTime || '');
+          });
+        } catch (err) {
+          showToast('Error loading licenses: ' + err.message, 'error');
+        } finally {
+          document.getElementById('licenses-loading').classList.add('hidden');
+          renderLicenses();
+        }
+      }
+
+      async function loadLogs(silent) {
+        if (!silent) {
+          document.getElementById('logs-loading').classList.remove('hidden');
+          document.getElementById('logs-empty').classList.add('hidden');
+        }
+        try {
+          const data = await fsRequest('/security_logs?pageSize=100', { method: 'GET' });
+          const docs = (data && data.documents) || [];
+          state.logs = docs.map(function (doc) {
+            const parts = (doc.name || '').split('/');
+            const id = parts[parts.length - 1] || '';
+            const f = doc.fields || {};
+            return {
+              id: id,
+              event: getFieldStr(f, 'event') || 'alert',
+              licenseKey: getFieldStr(f, 'licenseKey'),
+              machineId: getFieldStr(f, 'machineId'),
+              pcName: getFieldStr(f, 'pcName'),
+              timestamp: getFieldStr(f, 'timestamp') || doc.createTime || ''
+            };
+          }).sort(function (a, b) {
+            return (b.timestamp || '').localeCompare(a.timestamp || '');
+          });
+        } catch (err) {
+          showToast('Error loading security logs: ' + err.message, 'error');
+        } finally {
+          document.getElementById('logs-loading').classList.add('hidden');
+          renderLogs();
+        }
+      }
+
+      async function patchLicenseFields(key, updates) {
+        const fieldKeys = Object.keys(updates);
+        const mask = fieldKeys.map(function (k) { return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+        const fieldsObj = {};
+        fieldKeys.forEach(function (k) {
+          fieldsObj[k] = { stringValue: String(updates[k] == null ? '' : updates[k]) };
+        });
+        await fsRequest('/licenses/' + encodeURIComponent(key) + '?' + mask, {
+          method: 'PATCH',
+          body: JSON.stringify({ fields: fieldsObj })
+        });
+        // Update local state immediately for zero-flicker instant feedback
+        const idx = state.licenses.findIndex(function (x) { return x.key === key; });
+        if (idx >= 0) {
+          Object.assign(state.licenses[idx], updates, { updateTime: new Date().toISOString() });
+        }
+        state.recentlyUpdatedKey = key;
+        setTimeout(function () { state.recentlyUpdatedKey = null; }, 1200);
+      }
+
+      async function createLicenseDoc(key, payload) {
+        const fieldsObj = {};
+        Object.keys(payload).forEach(function (k) {
+          fieldsObj[k] = { stringValue: String(payload[k] == null ? '' : payload[k]) };
+        });
+        await fsRequest('/licenses?documentId=' + encodeURIComponent(key), {
+          method: 'POST',
+          body: JSON.stringify({ fields: fieldsObj })
+        });
+        state.licenses.unshift(Object.assign({ key: key, activatedAt: '', lastSeenAt: '', appVersion: '', updateTime: new Date().toISOString() }, payload));
+        state.recentlyUpdatedKey = key;
+        setTimeout(function () { state.recentlyUpdatedKey = null; }, 1200);
+      }
+
+      async function deleteLicenseDoc(key) {
+        await fsRequest('/licenses/' + encodeURIComponent(key), { method: 'DELETE' });
+        state.licenses = state.licenses.filter(function (x) { return x.key !== key; });
+      }
+
+      async function deleteLogDoc(id) {
+        await fsRequest('/security_logs/' + encodeURIComponent(id), { method: 'DELETE' });
+        state.logs = state.logs.filter(function (x) { return x.id !== id; });
+      }
+
+      function renderCounts() {
+        let active = 0, suspended = 0, expired = 0, locked = 0;
+        state.licenses.forEach(function (lic) {
+          const eff = computeEffectiveStatus(lic);
+          if (eff === 'active') active++;
+          else if (eff === 'expired') expired++;
+          else suspended++;
+          if (lic.machineId) locked++;
+        });
+        document.getElementById('kpi-total').textContent = String(state.licenses.length);
+        document.getElementById('kpi-active').textContent = String(active);
+        document.getElementById('kpi-blocked').textContent = String(suspended + expired);
+        document.getElementById('kpi-locked').textContent = String(locked);
+        document.getElementById('nav-count-all').textContent = String(state.licenses.length);
+        document.getElementById('nav-count-active').textContent = String(active);
+        document.getElementById('nav-count-suspended').textContent = String(suspended);
+        document.getElementById('nav-count-expired').textContent = String(expired);
+      }
+
+      function renderLicenses() {
+        renderCounts();
+        const listEl = document.getElementById('licenses-list');
+        const emptyEl = document.getElementById('licenses-empty');
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = state.licenses.filter(function (lic) {
+          const eff = computeEffectiveStatus(lic);
+          if (state.activeNav !== 'all' && state.activeNav !== 'logs' && eff !== state.activeNav) return false;
+          if (!q) return true;
+          return (
+            (lic.companyName || '').toLowerCase().includes(q) ||
+            (lic.key || '').toLowerCase().includes(q) ||
+            (lic.pcName || '').toLowerCase().includes(q) ||
+            (lic.machineId || '').toLowerCase().includes(q)
+          );
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        listEl.innerHTML = filtered.map(function (lic) {
+          const eff = computeEffectiveStatus(lic);
+          const busy = state.busyActions[lic.key] || null;
+          const isPulse = state.recentlyUpdatedKey === lic.key;
+          const badgeClass = eff === 'active'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : eff === 'expired'
+              ? 'bg-red-50 text-red-700 border-red-200'
+              : 'bg-amber-50 text-amber-700 border-amber-200';
+          const dotClass = eff === 'active' ? 'bg-emerald-500' : eff === 'expired' ? 'bg-red-500' : 'bg-amber-500';
+          const badgeLabel = eff === 'active' ? 'Active' : eff === 'expired' ? 'Expired' : 'Suspended';
+          const expiryLabel = lic.expiresAt ? formatDisplayDate(lic.expiresAt) : 'Lifetime';
+          const shortMachine = lic.machineId
+            ? (lic.machineId.length > 14 ? lic.machineId.slice(0, 8) + '..' + lic.machineId.slice(-4) : lic.machineId)
+            : 'Not activated';
+          const isSuspended = (lic.status || '').toLowerCase() !== 'active';
+
+          const statusBtnContent = (busy && busy.type === 'toggle-status')
+            ? SPINNER_HTML + '<span>' + escapeHtml(busy.label) + '</span>'
+            : '<i data-lucide="' + (isSuspended ? 'play' : 'pause') + '" class="w-3.5 h-3.5"></i><span>' + (isSuspended ? 'Activate' : 'Suspend') + '</span>';
+
+          const resetBtnContent = (busy && busy.type === 'reset-code')
+            ? SPINNER_HTML + '<span>Generating...</span>'
+            : '<i data-lucide="key-square" class="w-3.5 h-3.5"></i><span>Reset Code</span>';
+
+          const unlockBtnContent = (busy && busy.type === 'unlock-pc')
+            ? SPINNER_HTML + '<span>Unlocking...</span>'
+            : '<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Unlock PC</span>';
+
+          return (
+            '<div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-slate-300 transition ' + (isPulse ? 'row-updated' : '') + ' ' + (busy ? 'opacity-85' : '') + '">' +
+              '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">' +
+                '<div class="space-y-2 min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">' + escapeHtml(lic.companyName || 'Unnamed Company') + '</h3>' +
+                    '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' + badgeClass + '">' +
+                      '<span class="w-1.5 h-1.5 rounded-full ' + dotClass + '"></span>' + badgeLabel +
+                    '</span>' +
+                    '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">' + escapeHtml(lic.plan) + '</span>' +
+                    (lic.resetCode ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-blue-50 text-blue-700 border border-blue-200">Reset: ' + escapeHtml(lic.resetCode) + '</span>' : '') +
+                  '</div>' +
+                  '<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">' +
+                    '<button type="button" data-action="copy" data-key="' + escapeHtml(lic.key) + '" class="inline-flex items-center gap-1.5 px-2 py-0.5 -ml-2 rounded-lg font-mono font-semibold text-slate-900 hover:bg-slate-100 hover:text-blue-600 transition">' +
+                      '<span>' + escapeHtml(lic.key) + '</span>' +
+                      '<i data-lucide="copy" class="w-3.5 h-3.5 text-slate-400"></i>' +
+                    '</button>' +
+                    '<span class="tabular-nums"><span class="text-slate-400">Expiry:</span> <strong class="font-semibold text-slate-700">' + escapeHtml(expiryLabel) + '</strong></span>' +
+                    '<span><span class="text-slate-400">PC:</span> <strong class="font-semibold text-slate-700">' + escapeHtml(lic.pcName || '—') + '</strong> <span class="font-mono text-[11px] text-slate-400">(' + escapeHtml(shortMachine) + ')</span></span>' +
+                    '<span class="tabular-nums"><span class="text-slate-400">Last Seen:</span> ' + escapeHtml(formatDisplayDateTime(lic.lastSeenAt)) + '</span>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="flex flex-wrap items-center gap-1.5 shrink-0 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-slate-100">' +
+                  '<button type="button" ' + (busy ? 'disabled' : '') + ' data-action="toggle-status" data-key="' + escapeHtml(lic.key) + '" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold border transition disabled:opacity-60 ' +
+                    (isSuspended
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100') + '">' +
+                    statusBtnContent +
+                  '</button>' +
+                  '<button type="button" ' + (busy ? 'disabled' : '') + ' data-action="extend" data-key="' + escapeHtml(lic.key) + '" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition disabled:opacity-60">' +
+                    '<i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i><span>Extend</span>' +
+                  '</button>' +
+                  (lic.machineId
+                    ? '<button type="button" ' + (busy ? 'disabled' : '') + ' data-action="unlock-pc" data-key="' + escapeHtml(lic.key) + '" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition disabled:opacity-60">' +
+                        unlockBtnContent +
+                      '</button>'
+                    : '') +
+                  '<button type="button" ' + (busy ? 'disabled' : '') + ' data-action="reset-code" data-key="' + escapeHtml(lic.key) + '" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition disabled:opacity-60">' +
+                    resetBtnContent +
+                  '</button>' +
+                  '<button type="button" ' + (busy ? 'disabled' : '') + ' data-action="delete" data-key="' + escapeHtml(lic.key) + '" title="Delete License" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition disabled:opacity-60">' +
+                    '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderLogs() {
+        const badge = document.getElementById('logs-count-badge');
+        if (state.logs.length > 0) {
+          badge.textContent = String(state.logs.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        const listEl = document.getElementById('logs-list');
+        const emptyEl = document.getElementById('logs-empty');
+        if (state.logs.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        listEl.innerHTML = state.logs.map(function (log) {
+          const isBusy = Boolean(state.busyActions['log_' + log.id]);
+          return (
+            '<div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
+              '<div class="space-y-1 min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 font-mono">' + escapeHtml(log.event) + '</span>' +
+                  '<span class="font-mono text-xs font-semibold text-slate-900">' + escapeHtml(log.licenseKey || '—') + '</span>' +
+                  '<span class="text-xs text-slate-400 tabular-nums">' + escapeHtml(formatDisplayDateTime(log.timestamp)) + '</span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-600 truncate">' +
+                  'PC: <strong class="text-slate-800">' + escapeHtml(log.pcName || 'Unknown') + '</strong> · Machine ID: <span class="font-mono text-[11px] text-slate-500">' + escapeHtml(log.machineId || '—') + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" ' + (isBusy ? 'disabled' : '') + ' data-delete-log="' + escapeHtml(log.id) + '" class="self-end sm:self-center inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 text-xs font-medium text-slate-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition disabled:opacity-60">' +
+                (isBusy ? SPINNER_HTML + '<span>Removing...</span>' : '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Remove</span>') +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // Navigation & Sidebar
+      const NAV_TITLES = {
+        all: 'All Licenses',
+        active: 'Active Licenses',
+        suspended: 'Suspended Licenses',
+        expired: 'Expired Licenses',
+        logs: 'Security Logs'
+      };
+
+      function setNav(nav) {
+        state.activeNav = nav;
+        document.getElementById('page-title').textContent = NAV_TITLES[nav] || 'Licenses';
+        const isLogs = nav === 'logs';
+        document.getElementById('panel-licenses').classList.toggle('hidden', isLogs);
+        document.getElementById('panel-logs').classList.toggle('hidden', !isLogs);
+        document.getElementById('header-search-wrap').classList.toggle('sm:hidden', isLogs);
+        document.getElementById('mobile-search-wrap').classList.toggle('hidden', isLogs);
+
+        document.querySelectorAll('.nav-item').forEach(function (btn) {
+          const active = btn.getAttribute('data-nav') === nav;
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ' +
+            (active ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900');
+        });
+
+        closeMobileSidebar();
+        if (isLogs) renderLogs();
+        else renderLicenses();
+      }
+
+      function openMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('mobile-sidebar-backdrop').classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+      }
+
+      // Modals
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-ok-text').textContent = 'Confirm';
+        document.getElementById('btn-confirm-ok').disabled = false;
+        state.confirmCallback = onConfirm;
+        openModal('modal-confirm');
+      }
+
+      function updatePlanSelection(plan) {
+        state.selectedPlan = plan;
+        document.querySelectorAll('.plan-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-plan') === plan;
+          btn.className = 'plan-btn py-2 px-3 rounded-xl border text-xs font-semibold transition ' +
+            (active ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50');
+        });
+        const expWrap = document.getElementById('new-expiry-wrap');
+        const expInput = document.getElementById('new-expiry');
+        if (plan === 'Lifetime') {
+          expWrap.classList.add('hidden');
+          expInput.value = '';
+        } else {
+          expWrap.classList.remove('hidden');
+          const today = new Date();
+          expInput.value = plan === 'Monthly' ? formatDateISO(addDays(today, 30)) : formatDateISO(addYears(today, 1));
+        }
+      }
+
+      function openCreateModal() {
+        document.getElementById('new-company').value = '';
+        document.getElementById('new-key').value = generateLicenseKey();
+        updatePlanSelection('Annual');
+        openModal('modal-create');
+        setTimeout(function () { document.getElementById('new-company').focus(); }, 60);
+      }
+
+      function openExtendModal(key) {
+        const lic = state.licenses.find(function (x) { return x.key === key; });
+        if (!lic) return;
+        state.editingKey = key;
+        document.getElementById('extend-subtitle').textContent = (lic.companyName || '') + ' · ' + lic.key;
+        document.getElementById('ext-plan').value = ['Monthly', 'Annual', 'Lifetime'].includes(lic.plan) ? lic.plan : 'Annual';
+        document.getElementById('ext-date').value = lic.expiresAt || '';
+        openModal('modal-extend');
+      }
+
+      function showApp() {
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+        document.getElementById('admin-email-badge').textContent = state.session ? state.session.email : '';
+        if (window.lucide) window.lucide.createIcons();
+        loadLicenses(false);
+        loadLogs(true);
+      }
+
+      function logout() {
+        state.session = null;
+        safeRemoveStorage(SESSION_KEY);
+        document.getElementById('app-view').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('login-password').value = '';
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // Event Listeners
+      document.getElementById('toggle-login-pw').addEventListener('click', function () {
+        const input = document.getElementById('login-password');
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const pw = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        const btn = document.getElementById('login-submit-btn');
+        const iconEl = document.getElementById('login-btn-icon');
+        const textEl = document.getElementById('login-btn-text');
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        iconEl.innerHTML = SPINNER_HTML;
+        textEl.textContent = 'Signing in...';
+        try {
+          await signIn(email, pw);
+          showApp();
+        } catch (err) {
+          errEl.textContent = err.message || 'Invalid credentials';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          iconEl.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i>';
+          textEl.textContent = 'Sign In';
+          if (window.lucide) window.lucide.createIcons();
+        }
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', logout);
+      document.getElementById('btn-open-sidebar').addEventListener('click', openMobileSidebar);
+      document.getElementById('btn-close-sidebar').addEventListener('click', closeMobileSidebar);
+      document.getElementById('mobile-sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+      document.querySelectorAll('.nav-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setNav(btn.getAttribute('data-nav'));
+        });
+      });
+
+      document.getElementById('btn-refresh').addEventListener('click', async function () {
+        const btn = document.getElementById('btn-refresh');
+        const iconWrap = document.getElementById('refresh-icon-wrap');
+        const txt = document.getElementById('refresh-text');
+        btn.disabled = true;
+        iconWrap.classList.add('animate-spin-fast');
+        txt.textContent = 'Syncing...';
+        try {
+          await Promise.all([loadLicenses(true), loadLogs(true)]);
+          showToast('Synced with Firebase', 'success');
+        } finally {
+          btn.disabled = false;
+          iconWrap.classList.remove('animate-spin-fast');
+          txt.textContent = 'Sync';
+        }
+      });
+
+      document.getElementById('btn-new-license').addEventListener('click', openCreateModal);
+      document.getElementById('btn-empty-create').addEventListener('click', openCreateModal);
+      document.getElementById('btn-regen-key').addEventListener('click', function () {
+        document.getElementById('new-key').value = generateLicenseKey();
+      });
+
+      document.querySelectorAll('.plan-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { updatePlanSelection(btn.getAttribute('data-plan')); });
+      });
+
+      function handleSearch(val) {
+        state.search = val;
+        document.getElementById('search-input').value = val;
+        document.getElementById('mobile-search-input').value = val;
+        renderLicenses();
+      }
+      document.getElementById('search-input').addEventListener('input', function (e) { handleSearch(e.target.value); });
+      document.getElementById('mobile-search-input').addEventListener('input', function (e) { handleSearch(e.target.value); });
+
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close-modal')); });
+      });
+
+      document.getElementById('btn-confirm-ok').addEventListener('click', async function () {
+        const cb = state.confirmCallback;
+        const okBtn = document.getElementById('btn-confirm-ok');
+        const okText = document.getElementById('confirm-ok-text');
+        okBtn.disabled = true;
+        okText.innerHTML = SPINNER_HTML + ' Working...';
+        try {
+          if (cb) await cb();
+          closeModal('modal-confirm');
+        } finally {
+          okBtn.disabled = false;
+          okText.textContent = 'Confirm';
+        }
+      });
+
+      // Create License Submit
+      document.getElementById('create-license-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const company = document.getElementById('new-company').value.trim();
+        const key = document.getElementById('new-key').value.trim().toUpperCase();
+        const expiry = state.selectedPlan === 'Lifetime' ? '' : (document.getElementById('new-expiry').value || '');
+        if (!company || !key) return;
+        const btn = document.getElementById('btn-save-license');
+        const lbl = document.getElementById('save-license-label');
+        btn.disabled = true;
+        lbl.innerHTML = SPINNER_HTML + ' Creating...';
+        try {
+          await createLicenseDoc(key, {
+            companyName: company,
+            status: 'active',
+            plan: state.selectedPlan,
+            expiresAt: expiry,
+            machineId: '',
+            pcName: '',
+            resetCode: ''
+          });
+          closeModal('modal-create');
+          renderLicenses();
+          copyText(key, 'License created & copied');
+        } catch (err) {
+          showToast('Create failed: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          lbl.textContent = 'Create & Copy Key';
+        }
+      });
+
+      // Extend Plan Actions
+      async function applyQuickExtend(plan, expiryDate, clickedBtn) {
+        if (!state.editingKey) return;
+        const allBtns = document.querySelectorAll('.ext-action-btn');
+        const origHtml = clickedBtn ? clickedBtn.innerHTML : '';
+        allBtns.forEach(function (b) { b.disabled = true; });
+        if (clickedBtn) clickedBtn.innerHTML = SPINNER_HTML + ' Saving...';
+        try {
+          await patchLicenseFields(state.editingKey, {
+            plan: plan,
+            expiresAt: expiryDate,
+            status: 'active'
+          });
+          closeModal('modal-extend');
+          renderLicenses();
+          showToast('Plan updated to ' + plan, 'success');
+        } catch (err) {
+          showToast('Update failed: ' + err.message, 'error');
+        } finally {
+          allBtns.forEach(function (b) { b.disabled = false; });
+          if (clickedBtn) clickedBtn.innerHTML = origHtml;
+        }
+      }
+
+      document.getElementById('ext-plus-month').addEventListener('click', function () {
+        const lic = state.licenses.find(function (x) { return x.key === state.editingKey; });
+        const base = (lic && lic.expiresAt && lic.expiresAt > formatDateISO(new Date())) ? new Date(lic.expiresAt) : new Date();
+        applyQuickExtend('Monthly', formatDateISO(addDays(base, 30)), this);
+      });
+      document.getElementById('ext-plus-year').addEventListener('click', function () {
+        const lic = state.licenses.find(function (x) { return x.key === state.editingKey; });
+        const base = (lic && lic.expiresAt && lic.expiresAt > formatDateISO(new Date())) ? new Date(lic.expiresAt) : new Date();
+        applyQuickExtend('Annual', formatDateISO(addYears(base, 1)), this);
+      });
+      document.getElementById('ext-lifetime').addEventListener('click', function () {
+        applyQuickExtend('Lifetime', '', this);
+      });
+      document.getElementById('extend-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const plan = document.getElementById('ext-plan').value;
+        const dateVal = plan === 'Lifetime' ? '' : document.getElementById('ext-date').value;
+        applyQuickExtend(plan, dateVal, document.getElementById('btn-ext-save'));
+      });
+
+      document.getElementById('btn-copy-reset-code').addEventListener('click', function () {
+        copyText(document.getElementById('reset-code-value').textContent.trim(), 'Reset Code copied');
+      });
+
+      // Delegated License Card Actions with Instant Loading States
+      document.getElementById('licenses-list').addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn || btn.disabled) return;
+        const action = btn.getAttribute('data-action');
+        const key = btn.getAttribute('data-key');
+        const lic = state.licenses.find(function (x) { return x.key === key; });
+        if (!lic) return;
+
+        if (action === 'copy') {
+          copyText(key, 'Key copied');
+        } else if (action === 'toggle-status') {
+          const isCurrentlyActive = (lic.status || '').toLowerCase() === 'active';
+          const nextStatus = isCurrentlyActive ? 'suspended' : 'active';
+          state.busyActions[key] = { type: 'toggle-status', label: isCurrentlyActive ? 'Suspending...' : 'Activating...' };
+          renderLicenses();
+          try {
+            await patchLicenseFields(key, { status: nextStatus });
+            showToast(lic.companyName + (nextStatus === 'suspended' ? ' suspended' : ' activated'), 'success');
+          } catch (err) {
+            showToast('Status update failed: ' + err.message, 'error');
+          } finally {
+            delete state.busyActions[key];
+            renderLicenses();
+          }
+        } else if (action === 'extend') {
+          openExtendModal(key);
+        } else if (action === 'unlock-pc') {
+          openConfirm(
+            'Unlock PC Hardware ID?',
+            'This clears the locked PC for "' + lic.companyName + '" so they can activate ' + key + ' on a new computer.',
+            async function () {
+              state.busyActions[key] = { type: 'unlock-pc', label: 'Unlocking...' };
+              renderLicenses();
+              try {
+                await patchLicenseFields(key, { machineId: '', pcName: '' });
+                showToast('PC unlocked for ' + lic.companyName, 'success');
+              } catch (err) {
+                showToast('Unlock failed: ' + err.message, 'error');
+              } finally {
+                delete state.busyActions[key];
+                renderLicenses();
+              }
+            }
+          );
+        } else if (action === 'reset-code') {
+          const code = generate6DigitCode();
+          state.busyActions[key] = { type: 'reset-code', label: 'Generating...' };
+          renderLicenses();
+          try {
+            await patchLicenseFields(key, { resetCode: code });
+            document.getElementById('reset-code-company').textContent = (lic.companyName || '') + ' · ' + key;
+            document.getElementById('reset-code-value').textContent = code;
+            openModal('modal-reset-code');
+            copyText(code, '1-Time Reset Code copied');
+          } catch (err) {
+            showToast('Failed to set reset code: ' + err.message, 'error');
+          } finally {
+            delete state.busyActions[key];
+            renderLicenses();
+          }
+        } else if (action === 'delete') {
+          openConfirm(
+            'Delete License Permanently?',
+            'Deleting ' + key + ' (' + lic.companyName + ') will immediately lock the client app on next check.',
+            async function () {
+              try {
+                await deleteLicenseDoc(key);
+                showToast('Deleted ' + key, 'info');
+                renderLicenses();
+              } catch (err) {
+                showToast('Delete failed: ' + err.message, 'error');
+              }
+            }
+          );
+        }
+      });
+
+      // Delegated Security Log Delete
+      document.getElementById('logs-list').addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-delete-log]');
+        if (!btn || btn.disabled) return;
+        const id = btn.getAttribute('data-delete-log');
+        state.busyActions['log_' + id] = true;
+        renderLogs();
+        try {
+          await deleteLogDoc(id);
+          showToast('Log removed', 'info');
+        } catch (err) {
+          showToast('Delete failed: ' + err.message, 'error');
+        } finally {
+          delete state.busyActions['log_' + id];
+          renderLogs();
+        }
+      });
+
+      function init() {
+        const raw = safeGetStorage(SESSION_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.refreshToken && parsed.email) {
+              state.session = parsed;
+              showApp();
+              return;
+            }
+          } catch (e) {}
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
